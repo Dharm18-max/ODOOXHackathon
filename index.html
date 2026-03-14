@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CoreInventory — Stock Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<!-- ══════════════════════════════════════════
+     AUTH OVERLAY
+     ══════════════════════════════════════════ -->
+<div id="auth-overlay">
+  <div class="auth-bg">
+    <div class="auth-bg-grid"></div>
+    <div class="auth-bg-glow"></div>
+  </div>
+
+  <!-- ── LOGIN SCREEN ── -->
+  <div class="auth-card" id="screen-login">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">C</div>
+      <div>
+        <div class="auth-logo-name">CoreInventory</div>
+        <div class="auth-logo-sub">IMS v1.0</div>
+      </div>
+    </div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-subtitle">Sign in to access your inventory dashboard.</div>
+
+    <div class="auth-field">
+      <label class="auth-label">Email address</label>
+      <input id="login-email" class="auth-input" type="email" placeholder="you@company.com" autocomplete="email"/>
+    </div>
+    <div class="auth-field">
+      <div class="auth-row">
+        <label class="auth-label" style="margin:0">Password</label>
+        <span class="auth-link" onclick="showScreen('forgot')">Forgot password?</span>
+      </div>
+      <div class="auth-input-wrap">
+        <input id="login-password" class="auth-input" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+        <button class="auth-eye" onclick="togglePwd('login-password',this)" title="Show/hide">👁</button>
+      </div>
+    </div>
+    <div class="auth-err-msg" id="login-err">Invalid email or password. Please try again.</div>
+
+    <button class="auth-btn" id="login-btn" onclick="doLogin()">Sign In</button>
+
+    <div class="auth-divider"><div class="auth-divider-line"></div><div class="auth-divider-text">OR</div><div class="auth-divider-line"></div></div>
+
+    <button class="auth-ghost-btn" onclick="showScreen('signup')">Create New Account</button>
+  </div>
+
+  <!-- ── OTP SCREEN ── -->
+  <div class="auth-card" id="screen-otp" style="display:none">
+    <div class="auth-step-indicator">
+      <div class="auth-step-dot done" id="dot-1"></div>
+      <div class="auth-step-dot active" id="dot-2"></div>
+    </div>
+    <div class="auth-back" onclick="showScreen('login')">← Back to Login</div>
+    <div class="auth-title">Two-Factor Verification</div>
+    <div class="auth-subtitle" id="otp-subtitle">A 6-digit code has been sent to your email. Enter it below to continue.</div>
+
+    <div class="otp-group" id="otp-boxes">
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp0"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp1"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp2"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp3"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp4"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp5"/>
+    </div>
+    <div class="auth-err-msg" id="otp-err">Incorrect code. Please try again.</div>
+    <div class="auth-ok-msg" id="otp-ok">✓ Code verified successfully!</div>
+
+    <button class="auth-btn" id="otp-btn" onclick="verifyOtp()">Verify & Continue</button>
+
+    <div class="otp-resend-row">
+      Didn't get the code?
+      <span class="auth-link" id="resend-btn" onclick="resendOtp()" style="display:none">Resend</span>
+      <span class="otp-timer" id="otp-timer-txt"></span>
+    </div>
+
+    <div style="margin-top:18px;padding:12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+      <div style="font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px">Demo hint</div>
+      <div style="font-size:12px;color:var(--text2);font-family:var(--mono)" id="otp-hint-display"></div>
+    </div>
+  </div>
+
+  <!-- ── FORGOT PASSWORD SCREEN ── -->
+  <div class="auth-card" id="screen-forgot" style="display:none">
+    <div class="auth-back" onclick="showScreen('login')">← Back to Login</div>
+    <div class="auth-title">Reset Password</div>
+    <div class="auth-subtitle">Enter your email and we'll send you a reset link.</div>
+
+    <div class="auth-field">
+      <label class="auth-label">Email address</label>
+      <input id="forgot-email" class="auth-input" type="email" placeholder="you@company.com" onkeydown="if(event.key==='Enter')doForgot()"/>
+    </div>
+    <div class="auth-err-msg" id="forgot-err">No account found with this email.</div>
+    <div class="auth-ok-msg" id="forgot-ok">✓ Reset link sent! Check your inbox.</div>
+
+    <button class="auth-btn" id="forgot-btn" onclick="doForgot()">Send Reset Link</button>
+    <div style="margin-top:14px;text-align:center">
+      <span style="font-size:11.5px;color:var(--text3);font-family:var(--mono)">Remembered it? </span>
+      <span class="auth-link" onclick="showScreen('login')">Back to Sign In</span>
+    </div>
+  </div>
+
+  <!-- ── SIGN UP SCREEN ── -->
+  <div class="auth-card" id="screen-signup" style="display:none">
+    <div class="auth-back" onclick="showScreen('login')">← Back to Login</div>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-subtitle">Join CoreInventory to manage your stock.</div>
+
+    <div style="display:flex;gap:10px">
+      <div class="auth-field" style="flex:1">
+        <label class="auth-label">First Name</label>
+        <input id="signup-fname" class="auth-input" type="text" placeholder="John"/>
+      </div>
+      <div class="auth-field" style="flex:1">
+        <label class="auth-label">Last Name</label>
+        <input id="signup-lname" class="auth-input" type="text" placeholder="Doe"/>
+      </div>
+    </div>
+
+    <div class="auth-field">
+      <label class="auth-label">Email address</label>
+      <input id="signup-email" class="auth-input" type="email" placeholder="you@company.com"/>
+    </div>
+
+    <div class="auth-field">
+      <label class="auth-label">Password</label>
+      <div class="auth-input-wrap">
+        <input id="signup-password" class="auth-input" type="password" placeholder="Min. 8 characters" oninput="checkPwdStrength(this.value)"/>
+        <button class="auth-eye" onclick="togglePwd('signup-password',this)" title="Show/hide">👁</button>
+      </div>
+      <div id="pwd-strength-bar" style="height:3px;border-radius:3px;margin-top:7px;background:var(--border);overflow:hidden">
+        <div id="pwd-strength-fill" style="height:100%;width:0;border-radius:3px;transition:all .3s"></div>
+      </div>
+      <div id="pwd-strength-label" style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:4px"></div>
+    </div>
+
+    <div class="auth-field">
+      <label class="auth-label">Confirm Password</label>
+      <div class="auth-input-wrap">
+        <input id="signup-confirm" class="auth-input" type="password" placeholder="Repeat password" onkeydown="if(event.key==='Enter')doSignup()"/>
+        <button class="auth-eye" onclick="togglePwd('signup-confirm',this)" title="Show/hide">👁</button>
+      </div>
+    </div>
+
+    <div class="auth-err-msg" id="signup-err"></div>
+
+    <button class="auth-btn" id="signup-btn" onclick="doSignup()">Create Account & Verify</button>
+
+    <div style="margin-top:14px;text-align:center">
+      <span style="font-size:11.5px;color:var(--text3);font-family:var(--mono)">Already have an account? </span>
+      <span class="auth-link" onclick="showScreen('login')">Sign In</span>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div id="logo">
+    <div class="logo-icon">C</div>
+    <div class="logo-text">
+      <div class="name">CoreInventory</div>
+      <div class="sub">IMS v1.0</div>
+    </div>
+  </div>
+  <nav id="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">▦</span>Dashboard
+    </div>
+    <div class="nav-section">Catalog</div>
+    <div class="nav-item" onclick="navigate('products')" id="nav-products">
+      <span class="nav-icon">⊞</span>Products
+    </div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="navigate('receipts')" id="nav-receipts">
+      <span class="nav-icon">↓</span>Receipts
+    </div>
+    <div class="nav-item" onclick="navigate('deliveries')" id="nav-deliveries">
+      <span class="nav-icon">↑</span>Delivery Orders
+    </div>
+    <div class="nav-item" onclick="navigate('transfers')" id="nav-transfers">
+      <span class="nav-icon">⇄</span>Transfers
+    </div>
+    <div class="nav-item" onclick="navigate('adjustments')" id="nav-adjustments">
+      <span class="nav-icon">∓</span>Adjustments
+    </div>
+    <div class="nav-item" onclick="navigate('history')" id="nav-history">
+      <span class="nav-icon">≡</span>Move History
+    </div>
+    <div class="nav-section">Settings</div>
+    <div class="nav-item" onclick="navigate('warehouses')" id="nav-warehouses">
+      <span class="nav-icon">◫</span>Warehouses
+    </div>
+  </nav>
+  <div id="sidebar-footer">
+    <div class="user-row" onclick="doLogout()" title="Click to sign out">
+      <div class="avatar">IM</div>
+      <div class="user-info">
+        <div class="uname">Inv. Manager</div>
+        <div class="urole">admin</div>
+      </div>
+      <span style="margin-left:auto;font-size:13px;opacity:.4;flex-shrink:0" title="Sign out">⏻</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="search-input" placeholder="Search SKU, product..." oninput="handleSearch(this.value)"/>
+    </div>
+    <button class="btn btn-primary" id="topbar-btn" onclick="topbarAction()" style="display:none">+ New</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="overlayClose(event)">
+  <div id="modal">
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+    <div id="modal-actions" class="modal-actions"></div>
+  </div>
+</div>
+
+<!-- ALERT -->
+<div id="alert-bar"></div>
+
+
+  <script src="script.js"></script>
+</body>
+</html>
